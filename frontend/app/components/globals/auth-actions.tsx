@@ -5,11 +5,12 @@ import {
   HiOutlineBookOpen,
   HiOutlineChevronDown,
   HiOutlineLogout,
+  HiOutlineShieldCheck,
   HiOutlineSparkles,
 } from "react-icons/hi";
 import { useSignOut } from "@/lib/hooks/use-sign-out";
 import { initialsOf } from "@/lib/initials";
-import { canTeach, useSessionUser } from "@/lib/session";
+import { isAdmin, isInstructor, useSessionUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 function Avatar({
@@ -114,19 +115,25 @@ export function AuthActions({ stacked = false }: { stacked?: boolean }) {
   const user = session.user;
   const displayName = user.name || user.email;
 
-  // Instructors (and admins) go straight to their dashboard; everyone else is
-  // invited into onboarding.
-  const teachingLink = canTeach(role)
+  // Staff go to the admin console, instructors to their workspace, and
+  // everyone else is invited into onboarding.
+  const dashboardLink = isAdmin(role)
     ? {
-        to: "/dashboard/instructor",
-        label: "Instructor dashboard",
-        icon: HiOutlineAcademicCap,
+        to: "/dashboard/admin",
+        label: "Admin dashboard",
+        icon: HiOutlineShieldCheck,
       }
-    : {
-        to: "/become-instructor",
-        label: "Become an instructor",
-        icon: HiOutlineSparkles,
-      };
+    : isInstructor(role)
+      ? {
+          to: "/dashboard/instructor",
+          label: "Instructor dashboard",
+          icon: HiOutlineAcademicCap,
+        }
+      : {
+          to: "/become-instructor",
+          label: "Become an instructor",
+          icon: HiOutlineSparkles,
+        };
 
   if (stacked) {
     return (
@@ -149,11 +156,11 @@ export function AuthActions({ stacked = false }: { stacked?: boolean }) {
             Browse courses
           </Link>
           <Link
-            to={teachingLink.to}
+            to={dashboardLink.to}
             className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
           >
-            <teachingLink.icon className="size-4" />
-            {teachingLink.label}
+            <dashboardLink.icon className="size-4" />
+            {dashboardLink.label}
           </Link>
           <button
             type="button"
@@ -211,13 +218,13 @@ export function AuthActions({ stacked = false }: { stacked?: boolean }) {
             Browse courses
           </Link>
           <Link
-            to={teachingLink.to}
+            to={dashboardLink.to}
             role="menuitem"
             onClick={() => setOpen(false)}
             className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
           >
-            <teachingLink.icon className="size-4" />
-            {teachingLink.label}
+            <dashboardLink.icon className="size-4" />
+            {dashboardLink.label}
           </Link>
           <button
             type="button"

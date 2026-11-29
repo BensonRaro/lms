@@ -1,17 +1,56 @@
-import { useEffect, useState } from "react";
-import { HiOutlineLogout, HiOutlineMenuAlt3, HiOutlineX } from "react-icons/hi";
+import { HiOutlineLogout } from "react-icons/hi";
 import { Brand } from "@/components/globals/brand";
 import { useSignOut } from "@/lib/hooks/use-sign-out";
 import { initialsOf } from "@/lib/initials";
 import { useSessionUser } from "@/lib/session";
+import { cn } from "@/lib/utils";
 import { SidebarNav } from "./sidebar-nav";
+import type { DashboardVariant } from "./variant";
+
+const TONE: Record<
+  DashboardVariant,
+  {
+    aside: string;
+    divider: string;
+    panel: string;
+    name: string;
+    email: string;
+    signOut: string;
+    avatar: string;
+    skeleton: string;
+  }
+> = {
+  instructor: {
+    aside: "border-white bg-white/90 shadow-soft-3d backdrop-blur-xl",
+    divider: "border-slate-100",
+    panel: "bg-slate-50/80",
+    name: "text-foreground",
+    email: "text-slate-500",
+    signOut: "text-slate-600 hover:bg-white hover:text-red-600",
+    avatar: "bg-primary-soft text-primary",
+    skeleton: "bg-slate-200/70",
+  },
+  admin: {
+    aside:
+      "border-white/10 bg-slate-900/80 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.95)] backdrop-blur-xl",
+    divider: "border-white/10",
+    panel: "bg-white/[0.04]",
+    name: "text-white",
+    email: "text-slate-400",
+    signOut: "text-slate-300 hover:bg-red-500/10 hover:text-red-300",
+    avatar: "bg-primary/20 text-violet-200",
+    skeleton: "bg-white/10",
+  },
+};
 
 function UserAvatar({
   name,
   image,
+  variant,
 }: {
   name: string;
   image?: string | null;
+  variant: DashboardVariant;
 }) {
   return image ? (
     <img
@@ -22,7 +61,10 @@ function UserAvatar({
   ) : (
     <span
       aria-hidden
-      className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-bold text-primary"
+      className={cn(
+        "grid size-9 shrink-0 place-items-center rounded-full text-xs font-bold",
+        TONE[variant].avatar,
+      )}
     >
       {initialsOf(name) || "?"}
     </span>
@@ -30,9 +72,16 @@ function UserAvatar({
 }
 
 /** Signed-in identity plus the sign-out action, pinned to the sidebar bottom. */
-function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
+export function SidebarFooter({
+  variant,
+  onNavigate,
+}: {
+  variant: DashboardVariant;
+  onNavigate?: () => void;
+}) {
   const { user, isPending } = useSessionUser();
   const signOut = useSignOut();
+  const tone = TONE[variant];
   const displayName = user?.name || user?.email || "";
 
   const handleSignOut = async () => {
@@ -41,23 +90,42 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
   };
 
   return (
-    <div className="rounded-2xl bg-slate-50/80 p-3">
+    <div className={cn("rounded-2xl p-3", tone.panel)}>
       {isPending || !user ? (
         <div aria-hidden className="flex items-center gap-2.5">
-          <span className="size-9 animate-pulse rounded-full bg-slate-200/70" />
+          <span
+            className={cn(
+              "size-9 animate-pulse rounded-full",
+              tone.skeleton,
+            )}
+          />
           <div className="flex-1 space-y-1.5">
-            <span className="block h-3 w-24 animate-pulse rounded bg-slate-200/70" />
-            <span className="block h-2.5 w-32 animate-pulse rounded bg-slate-200/70" />
+            <span
+              className={cn(
+                "block h-3 w-24 animate-pulse rounded",
+                tone.skeleton,
+              )}
+            />
+            <span
+              className={cn(
+                "block h-2.5 w-32 animate-pulse rounded",
+                tone.skeleton,
+              )}
+            />
           </div>
         </div>
       ) : (
         <div className="flex items-center gap-2.5">
-          <UserAvatar name={displayName} image={user.image} />
+          <UserAvatar
+            name={displayName}
+            image={user.image}
+            variant={variant}
+          />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-foreground">
+            <p className={cn("truncate text-sm font-semibold", tone.name)}>
               {displayName}
             </p>
-            <p className="truncate text-xs text-slate-500">{user.email}</p>
+            <p className={cn("truncate text-xs", tone.email)}>{user.email}</p>
           </div>
         </div>
       )}
@@ -66,7 +134,10 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
         type="button"
         onClick={handleSignOut}
         disabled={isPending || !user}
-        className="mt-3 flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-white hover:text-red-600 disabled:opacity-50"
+        className={cn(
+          "mt-3 flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors disabled:opacity-50",
+          tone.signOut,
+        )}
       >
         <HiOutlineLogout className="size-4" />
         Sign out
@@ -76,98 +147,29 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 /** Floating sidebar card shown from `lg` upwards. */
-export function DashboardSidebar() {
+export function DashboardSidebar({
+  variant = "instructor",
+}: {
+  variant?: DashboardVariant;
+}) {
+  const tone = TONE[variant];
+
   return (
-    <aside className="sticky top-4 hidden h-[calc(100svh-2rem)] w-72 shrink-0 flex-col overflow-hidden rounded-[28px] border border-white bg-white/90 shadow-soft-3d backdrop-blur-xl lg:flex">
+    <aside
+      className={cn(
+        "sticky top-4 hidden h-[calc(100svh-2rem)] w-72 shrink-0 flex-col overflow-hidden rounded-[28px] border lg:flex",
+        tone.aside,
+      )}
+    >
       <div className="px-5 pb-5 pt-6">
-        <Brand />
+        <Brand tone={variant === "admin" ? "dark" : "light"} />
       </div>
       <div className="flex-1 overflow-y-auto px-3 pb-4">
-        <SidebarNav />
+        <SidebarNav variant={variant} />
       </div>
-      <div className="border-t border-slate-100 p-3">
-        <SidebarFooter />
+      <div className={cn("border-t p-3", tone.divider)}>
+        <SidebarFooter variant={variant} />
       </div>
     </aside>
-  );
-}
-
-/** Compact top bar and slide-in drawer for phones and tablets. */
-export function DashboardMobileBar() {
-  const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    const previousOverflow = document.body.style.overflow;
-
-    document.addEventListener("keydown", onKeyDown);
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [open]);
-
-  return (
-    <>
-      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5 lg:hidden">
-        <div className="flex h-16 items-center justify-between rounded-[24px] border border-white bg-white/90 px-5 shadow-soft-3d backdrop-blur-xl">
-          <Brand />
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-expanded={open}
-            aria-controls="dashboard-drawer"
-            aria-label="Open dashboard menu"
-            className="grid size-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
-          >
-            <HiOutlineMenuAlt3 className="size-5" />
-          </button>
-        </div>
-      </header>
-
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            type="button"
-            aria-label="Close dashboard menu"
-            onClick={close}
-            className="absolute inset-0 bg-slate-900/30 backdrop-blur-sm"
-          />
-          <div
-            id="dashboard-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Dashboard menu"
-            className="absolute inset-y-3 left-3 flex w-72 max-w-[85vw] flex-col overflow-hidden rounded-[28px] border border-white bg-white shadow-soft-3d"
-          >
-            <div className="flex items-center justify-between px-4 py-4">
-              <Brand />
-              <button
-                type="button"
-                autoFocus
-                onClick={close}
-                aria-label="Close dashboard menu"
-                className="grid size-9 place-items-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
-              >
-                <HiOutlineX className="size-5" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-3 pb-4">
-              <SidebarNav onNavigate={close} />
-            </div>
-            <div className="border-t border-slate-100 p-3">
-              <SidebarFooter onNavigate={close} />
-            </div>
-          </div>
-        </div>
-      )}
-    </>
   );
 }

@@ -44,6 +44,9 @@ export function CourseEditor({ course }: { course?: Course }) {
 
   const [courseId, setCourseId] = useState<string | undefined>(course?.id);
   const [status, setStatus] = useState<CourseStatus>(course?.status ?? "draft");
+  const [rejectionReason, setRejectionReason] = useState<string | null>(
+    course?.rejectionReason ?? null,
+  );
   const [notice, setNotice] = useState<string | null>(null);
   const [uploadCount, setUploadCount] = useState(0);
 
@@ -67,6 +70,7 @@ export function CourseEditor({ course }: { course?: Course }) {
   const applySaved = (saved: Course) => {
     reset(draftFromCourse(saved));
     setStatus(saved.status);
+    setRejectionReason(saved.rejectionReason);
     setNotice(null);
 
     if (!courseId) {
@@ -140,7 +144,7 @@ export function CourseEditor({ course }: { course?: Course }) {
         onSubmit={handleSubmit}
       />
 
-      <EditorStatusNotice status={status} />
+      <EditorStatusNotice status={status} rejectionReason={rejectionReason} />
 
       {notice ? (
         <div

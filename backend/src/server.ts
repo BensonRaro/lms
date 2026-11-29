@@ -16,6 +16,7 @@ import { auth } from "./lib/auth.js";
 import courseRoutes from "./routes/course.routes.js";
 import instructorRoutes from "./routes/instructor.routes.js";
 import uploadRoutes from "./routes/upload.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 
 const app = express();
 
@@ -62,6 +63,7 @@ app.get("/health", async (req, res) => {
 app.use("/api/instructors", instructorRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/uploads", uploadRoutes);
+app.use("/api/admin", adminRoutes);
 
 // 5. Global Error Handler (must be last)
 app.use(errorHandler);

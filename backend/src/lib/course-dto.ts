@@ -37,6 +37,8 @@ export type LeanCourse = {
   priceCents: number | null;
   status: CourseStatus;
   submittedAt: Date | null;
+  rejectionReason: string | null;
+  reviewedAt: Date | null;
   sections: LeanSection[];
   createdAt: Date;
   updatedAt: Date;
@@ -70,6 +72,9 @@ export type CourseDTO = {
   priceCents: number | null;
   status: CourseStatus;
   submittedAt: string | null;
+  /** Why an admin sent the last submission back; null unless rejected. */
+  rejectionReason: string | null;
+  reviewedAt: string | null;
   sections: SectionDTO[];
   lessonCount: number;
   updatedAt: string;
@@ -87,6 +92,19 @@ export type CourseSummaryDTO = {
   pricing: CoursePricing;
   priceCents: number | null;
   updatedAt: string;
+};
+
+/** Row shape for the admin review queue: what an admin needs to triage. */
+export type AdminCourseSummaryDTO = {
+  id: string;
+  title: string;
+  category: string;
+  level: CourseLevel;
+  thumbnailUrl: string | null;
+  lessonCount: number;
+  pricing: CoursePricing;
+  priceCents: number | null;
+  submittedAt: string | null;
 };
 
 export function countLessons(sections: { lessons: unknown[] }[]) {
@@ -112,6 +130,8 @@ export function toCourseDTO(doc: LeanCourse): CourseDTO {
     priceCents: doc.priceCents ?? null,
     status: doc.status,
     submittedAt: doc.submittedAt ? doc.submittedAt.toISOString() : null,
+    rejectionReason: doc.rejectionReason ?? null,
+    reviewedAt: doc.reviewedAt ? doc.reviewedAt.toISOString() : null,
     sections: doc.sections.map((section) => ({
       id: String(section._id),
       title: section.title,
@@ -141,5 +161,21 @@ export function toCourseSummaryDTO(doc: LeanCourse): CourseSummaryDTO {
     pricing: doc.pricing ?? "free",
     priceCents: doc.priceCents ?? null,
     updatedAt: doc.updatedAt.toISOString(),
+  };
+}
+
+export function toAdminCourseSummaryDTO(
+  doc: LeanCourse,
+): AdminCourseSummaryDTO {
+  return {
+    id: String(doc._id),
+    title: doc.title,
+    category: doc.category,
+    level: doc.level,
+    thumbnailUrl: thumbnailUrl(doc.thumbnail),
+    lessonCount: countLessons(doc.sections),
+    pricing: doc.pricing ?? "free",
+    priceCents: doc.priceCents ?? null,
+    submittedAt: doc.submittedAt ? doc.submittedAt.toISOString() : null,
   };
 }

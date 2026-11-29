@@ -87,7 +87,11 @@ export function EditorHeader({
               className="button-3d inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <HiOutlinePaperAirplane className="size-4 -rotate-45" />
-              {isSubmitting ? "Submitting…" : "Submit for review"}
+              {isSubmitting
+                ? "Submitting…"
+                : status === "rejected"
+                  ? "Resubmit for review"
+                  : "Submit for review"}
             </button>
           </div>
         )}

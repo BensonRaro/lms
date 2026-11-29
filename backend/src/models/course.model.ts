@@ -70,6 +70,9 @@ const courseSchema = new Schema(
       index: true,
     },
     submittedAt: { type: Date, default: null },
+    /** Admin's reason when a submission is sent back; cleared on resubmit. */
+    rejectionReason: { type: String, default: null, maxlength: 1000 },
+    reviewedAt: { type: Date, default: null },
     sections: { type: [sectionSchema], default: [] },
   },
   { timestamps: true },

@@ -42,3 +42,7 @@ Fix, on media delete or replace, the media should be deleted on cloudinary.
 instructor should always add first lesson as free - course preview, also the instructor should be able to choose if the course is free or a paid course.
 
 Dashboard should be guarded-protected on the layout. If you are unauthenticated or role mismatch - e.g student visiting instructor dashboard. 
+
+Now the admin dashboard, the design should the same as that of instructor but let be dark mode. If role is "admin", one can visit instructor dashboard which should not happen, also update logged in user dropdown to direct to admin dashboard.
+
+Now let build admin course review page, if course is rejected let have an option to give why. Also instructor should be give a chance to update their course then resubmit.

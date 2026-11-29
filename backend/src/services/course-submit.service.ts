@@ -63,7 +63,16 @@ export async function submitForReview(params: {
 
       const updated = await Course.findOneAndUpdate(
         { _id, instructorId, status: { $in: EDITABLE } },
-        { $set: { ...fields, status: "in_review", submittedAt: new Date() } },
+        {
+          $set: {
+            ...fields,
+            status: "in_review",
+            submittedAt: new Date(),
+            // A fresh submission starts with a clean review slate.
+            rejectionReason: null,
+            reviewedAt: null,
+          },
+        },
         { new: true, session },
       ).lean<LeanCourse>();
 

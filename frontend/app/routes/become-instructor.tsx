@@ -5,7 +5,7 @@ import type { Route } from "./+types/become-instructor";
 import { SiteHeader } from "@/components/globals/site-header";
 import { PageLoader } from "@/components/globals/page-loader";
 import { OnboardingWizard } from "@/components/instructor/onboarding-wizard";
-import { canTeach, useSessionUser } from "@/lib/session";
+import { dashboardPath, hasDashboard, useSessionUser } from "@/lib/session";
 
 const BENEFITS = [
   {
@@ -46,8 +46,8 @@ export default function BecomeInstructorPage() {
       navigate("/login?next=/become-instructor", { replace: true });
       return;
     }
-    if (canTeach(role)) {
-      navigate("/dashboard/instructor", { replace: true });
+    if (hasDashboard(role)) {
+      navigate(dashboardPath(role), { replace: true });
     }
   }, [isPending, user, role, navigate]);
 
@@ -56,7 +56,7 @@ export default function BecomeInstructorPage() {
     navigate("/dashboard/instructor", { replace: true });
   };
 
-  if (isPending || !user || canTeach(role)) {
+  if (isPending || !user || hasDashboard(role)) {
     return <PageLoader />;
   }
 

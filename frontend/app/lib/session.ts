@@ -23,6 +23,23 @@ export function useSessionUser() {
   return { ...session, user, role };
 }
 
-export function canTeach(role?: UserRole) {
-  return role === "instructor" || role === "admin" || role === "superadmin";
+export function isAdmin(role?: UserRole) {
+  return role === "admin" || role === "superadmin";
+}
+
+export function isInstructor(role?: UserRole) {
+  return role === "instructor";
+}
+
+/** Accounts with a dashboard of their own: instructors and staff. */
+export function hasDashboard(role?: UserRole) {
+  return isInstructor(role) || isAdmin(role);
+}
+
+/**
+ * Landing page for a dashboard account. Staff always go to the admin console;
+ * admins are deliberately kept out of the instructor workspace.
+ */
+export function dashboardPath(role?: UserRole) {
+  return isAdmin(role) ? "/dashboard/admin" : "/dashboard/instructor";
 }

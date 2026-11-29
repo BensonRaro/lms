@@ -18,11 +18,20 @@ export default [
   ]),
   route("become-instructor", "routes/become-instructor.tsx"),
   layout("routes/dashboard/layout.tsx", [
-    route("dashboard/instructor", "routes/dashboard/instructor.tsx"),
-    route("dashboard/instructor/courses", "routes/dashboard/courses.tsx"),
-    route(
-      "dashboard/instructor/courses/:courseId",
-      "routes/dashboard/course-editor.tsx",
-    ),
+    layout("routes/dashboard/instructor-layout.tsx", [
+      route("dashboard/instructor", "routes/dashboard/instructor.tsx"),
+      route("dashboard/instructor/courses", "routes/dashboard/courses.tsx"),
+      route(
+        "dashboard/instructor/courses/:courseId",
+        "routes/dashboard/course-editor.tsx",
+      ),
+    ]),
+    layout("routes/dashboard/admin-layout.tsx", [
+      route("dashboard/admin", "routes/dashboard/admin.tsx"),
+      route(
+        "dashboard/admin/courses/:courseId",
+        "routes/dashboard/admin-course-review.tsx",
+      ),
+    ]),
   ]),
 ] satisfies RouteConfig;

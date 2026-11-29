@@ -66,6 +66,9 @@ export type Course = {
   priceCents: number | null;
   status: CourseStatus;
   submittedAt: string | null;
+  /** Why an admin sent the last submission back; null unless rejected. */
+  rejectionReason: string | null;
+  reviewedAt: string | null;
   sections: CourseSection[];
   lessonCount: number;
   updatedAt: string;

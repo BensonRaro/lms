@@ -8,7 +8,7 @@ export function ReviewStandardsCard() {
       <h2 className="font-bold text-white">What to check</h2>
       <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-400">
         {[
-          "Every lesson has written material, not just a video.",
+          "Every lesson has a video attached and written material beneath it.",
           "Outcomes match the description and the level.",
           "The first lesson is a real preview of the course.",
           "Pricing and category are accurate.",

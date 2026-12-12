@@ -7,9 +7,15 @@ import {
   type CourseDTO,
   type LeanCourse,
 } from "../lib/course-dto.js";
+import {
+  courseListFilter,
+  pageWindow,
+  type CoursePage,
+} from "../lib/course-query.js";
 import { AppError } from "../middlewares/error.js";
 import { Course } from "../models/course.model.js";
 import { InstructorProfile } from "../models/instructor-profile.model.js";
+import type { CourseListQuery } from "../validators/course-list.validator.js";
 import { toCourseObjectId } from "./course-fields.js";
 
 export type AdminOverviewDTO = {
@@ -60,15 +66,43 @@ export async function listReviewQueue(
   return docs.map(toAdminCourseSummaryDTO);
 }
 
-/** Full course for a staff review, regardless of who owns it. Drafts stay
- * private to their instructor, so only submitted or decided courses open. */
+/**
+ * Every course on the platform, filtered and paged for the admin catalog.
+ * Newest activity first, so recently edited submissions surface naturally.
+ */
+export async function listAllCourses(
+  query: CourseListQuery,
+): Promise<CoursePage<AdminCourseSummaryDTO>> {
+  const filter = courseListFilter(query);
+  const { skip, limit } = pageWindow(query);
+
+  const [docs, total] = await Promise.all([
+    Course.find(filter)
+      .sort({ updatedAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean<LeanCourse[]>(),
+    Course.countDocuments(filter),
+  ]);
+
+  return {
+    items: docs.map(toAdminCourseSummaryDTO),
+    total,
+    page: query.page,
+    pageSize: query.pageSize,
+  };
+}
+
+/**
+ * Full course for a staff view, whatever its status. The admin catalog links
+ * drafts and decided courses too, so every row opens something readable.
+ */
 export async function getCourseForReview(
   courseId: string,
 ): Promise<CourseDTO> {
-  const doc = await Course.findOne({
-    _id: toCourseObjectId(courseId),
-    status: { $in: ["in_review", "published", "rejected"] },
-  }).lean<LeanCourse>();
+  const doc = await Course.findById(
+    toCourseObjectId(courseId),
+  ).lean<LeanCourse>();
 
   if (!doc) {
     throw new AppError(404, "COURSE_NOT_FOUND", "This course could not be found.");

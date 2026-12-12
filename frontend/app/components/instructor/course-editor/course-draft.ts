@@ -210,6 +210,12 @@ export function reviewChecklist(draft: CourseDraft): ChecklistItem[] {
         lessons.length > 0 &&
         lessons.every((lesson) => lesson.title.trim().length > 0),
     },
+    {
+      label: "A video for every lesson",
+      done:
+        lessons.length > 0 &&
+        lessons.every((lesson) => Boolean(lesson.videoPublicId)),
+    },
   ];
 }
 

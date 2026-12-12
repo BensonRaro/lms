@@ -7,8 +7,9 @@ import {
 
 export default [
   index("routes/home.tsx"),
+  route("courses", "routes/courses/catalog.tsx"),
+  route("courses/:courseId", "routes/courses/detail.tsx"),
   // Nav destinations that are still being built; swap for real pages as they land.
-  route("courses", "routes/soon.tsx", { id: "routes/courses" }),
   route("instructors", "routes/soon.tsx", { id: "routes/instructors" }),
   route("pricing", "routes/soon.tsx", { id: "routes/pricing" }),
   route("about", "routes/soon.tsx", { id: "routes/about" }),
@@ -28,6 +29,7 @@ export default [
     ]),
     layout("routes/dashboard/admin-layout.tsx", [
       route("dashboard/admin", "routes/dashboard/admin.tsx"),
+      route("dashboard/admin/courses", "routes/dashboard/admin-courses.tsx"),
       route(
         "dashboard/admin/courses/:courseId",
         "routes/dashboard/admin-course-review.tsx",

@@ -1,19 +1,95 @@
+import { useState } from "react";
 import {
   HiOutlineDocumentText,
   HiOutlineVideoCamera,
 } from "react-icons/hi";
-import type { CourseSection } from "@/lib/api/courses";
+import { LessonVideoPreview } from "@/components/globals/lesson-video-preview";
+import type { CourseLesson, CourseSection } from "@/lib/api/courses";
+
+/** One expandable lesson; the player only mounts when the row is open. */
+function ReviewLesson({
+  lesson,
+  number,
+}: {
+  lesson: CourseLesson;
+  number: string;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <details
+      className="group rounded-xl bg-white/[0.03]"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
+        <span className="shrink-0 text-[11px] font-semibold text-slate-500">
+          {number}
+        </span>
+        <span className="min-w-0 flex-1 truncate text-sm text-slate-200">
+          {lesson.title || "Untitled lesson"}
+        </span>
+        {lesson.isPreview ? (
+          <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
+            Free preview
+          </span>
+        ) : null}
+        {lesson.videoPublicId ? (
+          <HiOutlineVideoCamera
+            aria-label="Video attached"
+            className="size-4 shrink-0 text-slate-400"
+          />
+        ) : (
+          <HiOutlineDocumentText
+            aria-label="Written lesson only"
+            className="size-4 shrink-0 text-slate-600"
+          />
+        )}
+        <span
+          aria-hidden
+          className="shrink-0 text-slate-500 transition-transform group-open:rotate-90"
+        >
+          ›
+        </span>
+      </summary>
+
+      <div className="border-t border-white/5 px-3 py-3">
+        {open && lesson.videoPublicId ? (
+          <LessonVideoPreview
+            publicId={lesson.videoPublicId}
+            title={lesson.title || `Lesson ${number} video`}
+            className="mb-3"
+          />
+        ) : null}
+        {lesson.summary ? (
+          <p className="text-xs text-slate-400">{lesson.summary}</p>
+        ) : null}
+        {lesson.content ? (
+          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-300">
+            {lesson.content}
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-slate-500">
+            No written material for this lesson.
+          </p>
+        )}
+        <p className="mt-3 text-[11px] font-medium text-slate-500">
+          {lesson.videoPublicId ? "Video attached" : "No video attached"}
+        </p>
+      </div>
+    </details>
+  );
+}
 
 /**
- * Read-only curriculum for a staff review: each lesson expands to its written
- * tutorial, with a marker for whether a video is attached.
+ * Read-only curriculum for a staff review: each lesson expands to its video
+ * and written tutorial.
  */
 export function ReviewCurriculum({ sections }: { sections: CourseSection[] }) {
   return (
     <section className="rounded-[28px] border border-white/10 bg-white/[0.04] p-6 shadow-lg shadow-black/20 sm:p-8">
       <h2 className="text-lg font-bold tracking-tight text-white">Curriculum</h2>
       <p className="mt-1 text-sm text-slate-400">
-        Open a lesson to read the material submitted with it.
+        Open a lesson to watch its video and read the submitted material.
       </p>
 
       {sections.length === 0 ? (
@@ -43,60 +119,10 @@ export function ReviewCurriculum({ sections }: { sections: CourseSection[] }) {
               <ul className="mt-3 space-y-2">
                 {section.lessons.map((lesson, lessonIndex) => (
                   <li key={lesson.id}>
-                    <details className="group rounded-xl bg-white/[0.03]">
-                      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
-                        <span className="shrink-0 text-[11px] font-semibold text-slate-500">
-                          {sectionIndex + 1}.{lessonIndex + 1}
-                        </span>
-                        <span className="min-w-0 flex-1 truncate text-sm text-slate-200">
-                          {lesson.title || "Untitled lesson"}
-                        </span>
-                        {lesson.isPreview ? (
-                          <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
-                            Free preview
-                          </span>
-                        ) : null}
-                        {lesson.videoPublicId ? (
-                          <HiOutlineVideoCamera
-                            aria-label="Video attached"
-                            className="size-4 shrink-0 text-slate-400"
-                          />
-                        ) : (
-                          <HiOutlineDocumentText
-                            aria-label="Written lesson only"
-                            className="size-4 shrink-0 text-slate-600"
-                          />
-                        )}
-                        <span
-                          aria-hidden
-                          className="shrink-0 text-slate-500 transition-transform group-open:rotate-90"
-                        >
-                          ›
-                        </span>
-                      </summary>
-
-                      <div className="border-t border-white/5 px-3 py-3">
-                        {lesson.summary ? (
-                          <p className="text-xs text-slate-400">
-                            {lesson.summary}
-                          </p>
-                        ) : null}
-                        {lesson.content ? (
-                          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-300">
-                            {lesson.content}
-                          </p>
-                        ) : (
-                          <p className="mt-2 text-sm text-slate-500">
-                            No written material for this lesson.
-                          </p>
-                        )}
-                        <p className="mt-3 text-[11px] font-medium text-slate-500">
-                          {lesson.videoPublicId
-                            ? "Video attached"
-                            : "No video attached"}
-                        </p>
-                      </div>
-                    </details>
+                    <ReviewLesson
+                      lesson={lesson}
+                      number={`${sectionIndex + 1}.${lessonIndex + 1}`}
+                    />
                   </li>
                 ))}
               </ul>

@@ -1,7 +1,10 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { stripe } from "@better-auth/stripe";
 import { MongoClient } from "mongodb";
 import { env } from "./env.js";
+import { stripeClient } from "./stripe.js";
+import { handleStripeEvent } from "../services/stripe-webhook.service.js";
 
 const client = new MongoClient(env.MONGODB_URI!);
 const db = client.db();
@@ -29,4 +32,14 @@ export const auth = betterAuth({
       clientSecret: env.GOOGLE_CLIENT_SECRET,
     },
   },
+  plugins: [
+    stripe({
+      stripeClient,
+      stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET,
+      createCustomerOnSignUp: true,
+      // Checkout sessions are created by our course service; this plugin OWNS
+      // the verified webhook and creates the Stripe customer for each learner.
+      onEvent: handleStripeEvent,
+    }),
+  ],
 });

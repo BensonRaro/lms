@@ -2,11 +2,20 @@ import type { NextFunction, Request, Response } from "express";
 import { getSession } from "../middlewares/auth.js";
 import { AppError } from "../middlewares/error.js";
 import {
+  courseCatalogQueryFrom,
+  courseListQueryFrom,
+  topRatedQueryFrom,
+} from "./course-query.js";
+import {
   deleteCourse,
   getCourseForOwner,
-  listMyCourses,
   saveDraft,
 } from "../services/course.service.js";
+import {
+  listPublishedCourses,
+  listTopRatedCourses,
+} from "../services/course-catalog.service.js";
+import { listMyCourses } from "../services/course-list.service.js";
 import { submitForReview } from "../services/course-submit.service.js";
 import {
   courseDraftSchema,
@@ -38,16 +47,48 @@ function courseIdFrom(req: Request) {
   return value;
 }
 
-/** GET /api/courses/mine — the caller's courses, newest first. */
+/** GET /api/courses — public catalog of published courses. */
+export async function listPublished(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const page = await listPublishedCourses(courseCatalogQueryFrom(req));
+    res.json({ data: page });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** GET /api/courses/top-rated — best-rated published courses for the home page. */
+export async function listTopRated(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { limit } = topRatedQueryFrom(req);
+    const items = await listTopRatedCourses(limit);
+    res.json({ data: { items } });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** GET /api/courses/mine — the caller's courses, filtered and paged. */
 export async function listMine(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction,
 ) {
   try {
     const session = getSession(res);
-    const courses = await listMyCourses(session.user.id);
-    res.json({ data: courses });
+    const page = await listMyCourses(
+      session.user.id,
+      courseListQueryFrom(req),
+    );
+    res.json({ data: page });
   } catch (error) {
     next(error);
   }

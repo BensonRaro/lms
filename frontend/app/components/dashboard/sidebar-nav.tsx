@@ -67,7 +67,11 @@ const SECTIONS: Record<DashboardVariant, { label: string; items: NavItem[] }[]> 
             end: true,
             icon: HiOutlineViewGrid,
           },
-          { label: "Courses", icon: HiOutlineBookOpen, soon: true },
+          {
+            label: "All courses",
+            to: "/dashboard/admin/courses",
+            icon: HiOutlineBookOpen,
+          },
           { label: "People", icon: HiOutlineUsers, soon: true },
         ],
       },

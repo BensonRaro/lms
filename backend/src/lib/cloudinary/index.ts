@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { env } from "../env.js";
+import { cloudinaryUrlSignature } from "./signature.js";
 
 export type CloudinaryResourceType = "image" | "video" | "raw";
 export type CloudinaryDeliveryType = "upload" | "authenticated";
@@ -70,6 +71,8 @@ export async function checkCloudinaryConnection(): Promise<CloudinaryConnection>
 export type CloudinaryAsset = {
   publicId: string;
   version: number;
+  /** File format (e.g. `mp4`), needed to build a signed delivery URL. */
+  format: string;
   resourceType: string;
   deliveryType: string;
 };
@@ -86,6 +89,7 @@ export type CloudinaryAssetLookup =
 type AssetEnvelope = {
   public_id?: string;
   version?: number;
+  format?: string;
   resource_type?: string;
   type?: string;
 };
@@ -131,6 +135,7 @@ export async function getCloudinaryAsset(params: {
     asset: {
       publicId: body.public_id,
       version: body.version,
+      format: body.format ?? "mp4",
       resourceType: body.resource_type ?? params.resourceType,
       deliveryType: body.type ?? params.deliveryType,
     },
@@ -181,4 +186,21 @@ const THUMBNAIL_TRANSFORMATION = "c_fill,w_1280,h_720,f_auto,q_auto";
 export function cloudinaryThumbnailUrl(publicId: string, version?: number) {
   const versionSegment = version ? `v${version}/` : "";
   return `https://res.cloudinary.com/${config.cloudName}/image/upload/${THUMBNAIL_TRANSFORMATION}/${versionSegment}${publicId}`;
+}
+
+/**
+ * A signed delivery URL for a private (`authenticated`) video. The signature
+ * covers the exact path after it — version, public id and format — and only
+ * the first eight URL-safe base64 characters of the SHA-1 digest are used.
+ * Delivery URLs are never built on the client.
+ */
+export function cloudinarySignedVideoUrl(params: {
+  publicId: string;
+  version: number;
+  format: string;
+}) {
+  const path = `v${params.version}/${params.publicId}.${params.format}`;
+  const signature = cloudinaryUrlSignature(path, config.apiSecret);
+
+  return `https://res.cloudinary.com/${config.cloudName}/video/authenticated/s--${signature}--/${path}`;
 }

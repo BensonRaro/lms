@@ -1,3 +1,8 @@
+import type {
+  CourseCatalogQuery,
+  CourseListQuery,
+} from "@/lib/api/courses";
+
 /**
  * Query key factory for the instructor resource. Keys are hierarchical so
  * `instructorKeys.all` can invalidate everything after an onboarding submit,
@@ -11,13 +16,19 @@ export const instructorKeys = {
 /**
  * Query key factory for courses. `all` invalidates every course query after a
  * save or submit; list and detail keys include the user id for the same
- * isolation reason as `instructorKeys`.
+ * isolation reason as `instructorKeys`, and list keys include the filters so
+ * a search never reads another query's cache.
  */
 export const courseKeys = {
   all: ["courses"] as const,
-  mine: (userId: string) => [...courseKeys.all, "mine", userId] as const,
+  mine: (userId: string, query: CourseListQuery) =>
+    [...courseKeys.all, "mine", userId, query] as const,
   detail: (userId: string, courseId: string) =>
     [...courseKeys.all, "detail", userId, courseId] as const,
+  catalog: (query: CourseCatalogQuery) =>
+    [...courseKeys.all, "catalog", query] as const,
+  topRated: (limit: number) =>
+    [...courseKeys.all, "top-rated", limit] as const,
 };
 
 /** Query keys for the staff console; global, so `all` clears every admin view. */
@@ -25,6 +36,34 @@ export const adminKeys = {
   all: ["admin"] as const,
   overview: () => [...adminKeys.all, "overview"] as const,
   reviewQueue: () => [...adminKeys.all, "review-queue"] as const,
+  courses: (query: CourseListQuery) =>
+    [...adminKeys.all, "courses", query] as const,
   course: (courseId: string) =>
     [...adminKeys.all, "course", courseId] as const,
+};
+
+/** Signed media URLs are keyed by the asset they unlock. */
+export const mediaKeys = {
+  all: ["media"] as const,
+  lessonVideo: (publicId: string) =>
+    [...mediaKeys.all, "lesson-video", publicId] as const,
+};
+
+/**
+ * Learner course state and playback URLs. Enrolling or completing a lesson
+ * invalidates the course key so progress everywhere reflects the server.
+ */
+export const learningKeys = {
+  all: ["learning"] as const,
+  course: (courseId: string) =>
+    [...learningKeys.all, "course", courseId] as const,
+  lessonVideo: (courseId: string, lessonId: string) =>
+    [...learningKeys.all, "video", courseId, lessonId] as const,
+};
+
+/** Ratings and comments for one course; one key covers the reviews section. */
+export const reviewKeys = {
+  all: ["reviews"] as const,
+  course: (courseId: string) =>
+    [...reviewKeys.all, "course", courseId] as const,
 };

@@ -2,9 +2,7 @@ import mongoose from "mongoose";
 import { writeAuditLog } from "../lib/audit-log.js";
 import {
   toCourseDTO,
-  toCourseSummaryDTO,
   type CourseDTO,
-  type CourseSummaryDTO,
   type LeanCourse,
 } from "../lib/course-dto.js";
 import { AppError } from "../middlewares/error.js";
@@ -16,18 +14,6 @@ import {
   discardCourseMedia,
   discardPlannedMedia,
 } from "./media-cleanup.service.js";
-
-/** Newest-first list of the caller's courses (drafts and submissions). */
-export async function listMyCourses(
-  instructorId: string,
-): Promise<CourseSummaryDTO[]> {
-  const docs = await Course.find({ instructorId })
-    .sort({ updatedAt: -1 })
-    .limit(50)
-    .lean<LeanCourse[]>();
-
-  return docs.map(toCourseSummaryDTO);
-}
 
 /** Full course for its owner, or null when it does not exist. */
 export async function getCourseForOwner(

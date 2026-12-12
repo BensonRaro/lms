@@ -46,3 +46,19 @@ Dashboard should be guarded-protected on the layout. If you are unauthenticated 
 Now the admin dashboard, the design should the same as that of instructor but let be dark mode. If role is "admin", one can visit instructor dashboard which should not happen, also update logged in user dropdown to direct to admin dashboard.
 
 Now let build admin course review page, if course is rejected let have an option to give why. Also instructor should be give a chance to update their course then resubmit.
+
+Add all Courses page. With filters - need review, price etc, search and pagination. That is admin page. Also instructor courses page is missing filters, search and pagination.
+
+Can add we add video player - use cloudinary-video-player for admin, instructor for preview, soon we will add for student not now. Also when instructors are adding a course, video is a must - we want it to be video tutorials like udemy.
+
+All Courses page with filters - for students to browse - /courses
+
+Let list course on the home page - just below the hero section. Most rated ones e.g 10
+
+Course Details page - Where the students can take course - video display, mark complete - or when the video ends mark complete and move to the next lesson or section, also include review section which will be coming soon(don't implement yet). Make a complete production ready learning system.
+
+Now let build the review(rating + comment) section. Let learners rate the course once but can leave many comments as they want.
+
+Set up rate limiting using- https://github.com/express-rate-limit/express-rate-limit - https://express-rate-limit.mintlify.app/overview
+
+Handle checkout using Better-auth + stripe: https://better-auth.com/docs/plugins/stripe - ALL the keys are provided - secret,public,webhook keys

@@ -11,14 +11,21 @@ import { env } from "./lib/env.js";
 import { connectDB } from "./lib/db.js";
 import { checkCloudinaryConnection } from "./lib/cloudinary/index.js";
 import { errorHandler } from "./middlewares/error.js";
+import { apiLimiter } from "./middlewares/rate-limit.js";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import { auth } from "./lib/auth.js";
 import courseRoutes from "./routes/course.routes.js";
 import instructorRoutes from "./routes/instructor.routes.js";
 import uploadRoutes from "./routes/upload.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import mediaRoutes from "./routes/media.routes.js";
 
 const app = express();
+
+// Hosting puts exactly one proxy hop in front of the app; trusting it makes
+// `req.ip` the caller's address instead of the proxy's. Off in development so
+// a spoofed X-Forwarded-For can't change the rate-limit bucket locally.
+app.set("trust proxy", env.NODE_ENV === "production" ? 1 : false);
 
 // 1. Security Middlewares
 app.use(helmet());
@@ -33,6 +40,10 @@ app.use(
 );
 
 app.all("/api/auth/*splat", toNodeHandler(auth)); //For ExpressJS v5
+
+// Better-auth rate-limits its own routes; everything else under /api passes
+// through the shared API preset before any parsing or database work happens.
+app.use("/api", apiLimiter);
 
 // 2. Request Parsing Middlewares
 app.use(morgan("dev"));
@@ -63,6 +74,7 @@ app.get("/health", async (req, res) => {
 app.use("/api/instructors", instructorRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/uploads", uploadRoutes);
+app.use("/api/media", mediaRoutes);
 app.use("/api/admin", adminRoutes);
 
 // 5. Global Error Handler (must be last)

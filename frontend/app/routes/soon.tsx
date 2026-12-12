@@ -3,11 +3,6 @@ import { HiOutlineArrowLeft } from "react-icons/hi";
 import { Brand } from "@/components/globals/brand";
 
 const COPY: Record<string, { title: string; description: string }> = {
-  "/courses": {
-    title: "Course catalog",
-    description:
-      "Browse by topic, level and duration once instructors start publishing.",
-  },
   "/instructors": {
     title: "Instructors",
     description: "Meet the working experts who build and teach on Lumina.",

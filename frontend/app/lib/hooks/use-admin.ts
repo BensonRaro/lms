@@ -1,11 +1,18 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   approveReviewCourse,
+  fetchAdminCourses,
   fetchAdminOverview,
   fetchReviewCourse,
   fetchReviewQueue,
   rejectReviewCourse,
 } from "@/lib/api/admin";
+import type { CourseListQuery } from "@/lib/api/courses";
 import { adminKeys } from "@/lib/query/keys";
 
 /** Platform-wide course counts for the admin console. */
@@ -23,6 +30,23 @@ export function useReviewQueue({ enabled }: { enabled: boolean }) {
     queryKey: adminKeys.reviewQueue(),
     queryFn: fetchReviewQueue,
     enabled,
+  });
+}
+
+/** A filtered page of every course on the platform. */
+export function useAdminCourses({
+  query,
+  enabled,
+}: {
+  query: CourseListQuery;
+  enabled: boolean;
+}) {
+  return useQuery({
+    queryKey: adminKeys.courses(query),
+    queryFn: () => fetchAdminCourses(query),
+    enabled,
+    // Keep the current page visible while the next one loads.
+    placeholderData: keepPreviousData,
   });
 }
 

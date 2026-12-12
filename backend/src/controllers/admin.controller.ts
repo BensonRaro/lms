@@ -1,10 +1,12 @@
 import type { NextFunction, Request, Response } from "express";
 import { getSession } from "../middlewares/auth.js";
 import { AppError } from "../middlewares/error.js";
+import { courseListQueryFrom } from "./course-query.js";
 import {
   approveCourse,
   getAdminOverview,
   getCourseForReview,
+  listAllCourses,
   listReviewQueue,
   rejectCourse,
 } from "../services/admin.service.js";
@@ -57,6 +59,20 @@ export async function getReviewQueue(
 ) {
   try {
     const courses = await listReviewQueue();
+    res.json({ data: courses });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** GET /api/admin/courses — every course, filtered and paged. */
+export async function listCourses(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const courses = await listAllCourses(courseListQueryFrom(req));
     res.json({ data: courses });
   } catch (error) {
     next(error);

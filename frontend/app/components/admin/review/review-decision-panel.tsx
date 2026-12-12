@@ -69,7 +69,7 @@ export function ReviewDecisionPanel({ course }: { course: Course }) {
         </h2>
         <div className="mt-3 flex items-center gap-2 text-sm text-slate-400">
           <span>This course is not waiting for review.</span>
-          <CourseStatusBadge status={course.status} />
+          <CourseStatusBadge status={course.status} tone="dark" />
         </div>
         {course.rejectionReason ? (
           <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-3">

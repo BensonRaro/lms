@@ -80,6 +80,10 @@ const courseSchema = new Schema(
 
 // Instructor dashboard lists newest first.
 courseSchema.index({ instructorId: 1, updatedAt: -1 });
+// Admin catalog pages through every course, newest activity first.
+courseSchema.index({ updatedAt: -1 });
+// Public catalog: published courses, filtered by facet and newest first.
+courseSchema.index({ status: 1, category: 1, level: 1, reviewedAt: -1 });
 
 export type CourseDoc = InferSchemaType<typeof courseSchema>;
 export type SectionDoc = InferSchemaType<typeof sectionSchema>;

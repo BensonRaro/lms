@@ -1,6 +1,8 @@
-import { HiOutlineTrash } from "react-icons/hi";
+import { useState } from "react";
+import { HiOutlinePlay, HiOutlineTrash } from "react-icons/hi";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { LessonVideoPreview } from "@/components/globals/lesson-video-preview";
 import { LessonVideoUpload } from "./lesson-video-upload";
 import type { DraftLesson } from "./course-draft";
 
@@ -33,6 +35,7 @@ export function LessonCard({
   onRemove,
 }: LessonCardProps) {
   const number = index + 1;
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   return (
     <div className="rounded-xl border border-slate-100 bg-white p-4">
@@ -97,6 +100,28 @@ export function LessonCard({
           onRemoved={onVideoRemoved}
           onUploadingChange={onUploadingChange}
         />
+
+        {lesson.videoPublicId ? (
+          <div>
+            <button
+              type="button"
+              onClick={() => setPreviewOpen((open) => !open)}
+              aria-expanded={previewOpen}
+              className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary-soft"
+            >
+              <HiOutlinePlay className="size-3.5" />
+              {previewOpen ? "Hide preview" : "Preview video"}
+            </button>
+            {previewOpen ? (
+              <LessonVideoPreview
+                key={lesson.videoPublicId}
+                publicId={lesson.videoPublicId}
+                title={lesson.title || `Lesson ${number} video`}
+                className="mt-2"
+              />
+            ) : null}
+          </div>
+        ) : null}
       </div>
     </div>
   );

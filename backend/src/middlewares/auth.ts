@@ -22,6 +22,14 @@ export function roleOf(session: AppSession): Role {
 }
 
 /**
+ * Resolves the session when one exists, without rejecting guests. Public
+ * pages use it to personalise enrolled state (course landing, previews).
+ */
+export async function readOptionalSession(req: Request) {
+  return auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+}
+
+/**
  * Resolves the better-auth session from the request cookie and stops
  * unauthenticated calls before they reach a controller.
  */

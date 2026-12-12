@@ -33,6 +33,7 @@ export default function InstructorDashboardPage() {
   const coursesQuery = useMyCourses({
     userId: user?.id,
     enabled: Boolean(user?.id),
+    query: { status: "all", pricing: "all", page: 1, pageSize: 5 },
   });
 
   if (!user || profileQuery.isPending) {
@@ -54,9 +55,15 @@ export default function InstructorDashboardPage() {
 
   const profile = profileQuery.data ?? null;
   const firstName = (user.name || "there").split(" ")[0];
-  const courses = coursesQuery.data ?? [];
-  const hasCourse = courses.length > 0;
-  const hasSubmission = courses.some((course) => course.status !== "draft");
+  const coursePage = coursesQuery.data;
+  const courses = coursePage?.items ?? [];
+  const hasCourse = (coursePage?.total ?? 0) > 0;
+  const hasSubmission = coursePage
+    ? coursePage.counts.in_review +
+        coursePage.counts.published +
+        coursePage.counts.rejected >
+      0
+    : false;
 
   const checklist = [
     { label: "Instructor access active", done: true },
@@ -91,7 +98,7 @@ export default function InstructorDashboardPage() {
       <div className="grid items-start gap-6 lg:grid-cols-[1.55fr_1fr]">
         <div className="space-y-6">
           <CourseListPanel
-            courses={coursesQuery.data}
+            courses={courses}
             isPending={coursesQuery.isPending}
             error={coursesQuery.error}
             onRetry={() => void coursesQuery.refetch()}

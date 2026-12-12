@@ -1,5 +1,12 @@
 import { api } from "./client";
-import type { Course, CourseLevel, CoursePricing } from "./courses";
+import type { ExpertiseTopic } from "./instructors";
+import type {
+  Course,
+  CourseLevel,
+  CourseListQuery,
+  CoursePricing,
+  CourseStatus,
+} from "./courses";
 
 /** Mirrors the backend validator: a rejection must explain what to change. */
 export const MIN_REJECTION_REASON = 20;
@@ -17,17 +24,27 @@ export type AdminOverview = {
   instructors: number;
 };
 
-/** Mirrors `AdminCourseSummaryDTO`: one row in the review queue. */
-export type ReviewQueueCourse = {
+/** Mirrors `AdminCourseSummaryDTO`: a row in the queue or the catalog. */
+export type AdminCourseSummary = {
   id: string;
   title: string;
-  category: string;
+  status: CourseStatus;
+  category: ExpertiseTopic;
   level: CourseLevel;
   thumbnailUrl: string | null;
   lessonCount: number;
   pricing: CoursePricing;
   priceCents: number | null;
   submittedAt: string | null;
+  updatedAt: string;
+};
+
+/** One page of the admin catalog. */
+export type AdminCoursePage = {
+  items: AdminCourseSummary[];
+  total: number;
+  page: number;
+  pageSize: number;
 };
 
 /** GET /api/admin/overview */
@@ -38,8 +55,25 @@ export async function fetchAdminOverview() {
 
 /** GET /api/admin/review-queue */
 export async function fetchReviewQueue() {
-  const response = await api.get<{ data: ReviewQueueCourse[] }>(
+  const response = await api.get<{ data: AdminCourseSummary[] }>(
     "/api/admin/review-queue",
+  );
+  return response.data.data;
+}
+
+/** GET /api/admin/courses — every course, filtered and paged. */
+export async function fetchAdminCourses(query: CourseListQuery) {
+  const response = await api.get<{ data: AdminCoursePage }>(
+    "/api/admin/courses",
+    {
+      params: {
+        status: query.status,
+        pricing: query.pricing,
+        page: query.page,
+        pageSize: query.pageSize,
+        ...(query.q ? { q: query.q } : {}),
+      },
+    },
   );
   return response.data.data;
 }

@@ -4,7 +4,7 @@ import {
   HiOutlineClipboardCheck,
   HiOutlineRefresh,
 } from "react-icons/hi";
-import type { ReviewQueueCourse } from "@/lib/api/admin";
+import type { AdminCourseSummary } from "@/lib/api/admin";
 import { apiErrorMessage } from "@/lib/api/client";
 import { coursePriceLabel } from "@/lib/api/courses";
 
@@ -15,7 +15,7 @@ const DATE_FORMAT = new Intl.DateTimeFormat("en", {
 });
 
 type ReviewQueuePanelProps = {
-  courses: ReviewQueueCourse[] | undefined;
+  courses: AdminCourseSummary[] | undefined;
   isPending: boolean;
   error: unknown;
   onRetry: () => void;

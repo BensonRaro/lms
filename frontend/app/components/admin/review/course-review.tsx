@@ -52,7 +52,7 @@ export function CourseReview({ course }: { course: Course }) {
               <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                 {course.title || "Untitled course"}
               </h1>
-              <CourseStatusBadge status={course.status} />
+              <CourseStatusBadge status={course.status} tone="dark" />
             </div>
             <p className="mt-1 text-sm text-slate-400">
               {course.subtitle || "No subtitle"}

@@ -23,6 +23,13 @@ const envSchema = z.object({
   CLOUDINARY_API_KEY: z.string().min(1),
   CLOUDINARY_API_SECRET: z.string().min(1),
   FRONTEND_URL: z.string().url(),
+  // Stripe Checkout runs server-side; only the publishable key is ever public,
+  // and the webhook secret verifies every event Stripe sends us.
+  STRIPE_SECRET_KEY: z.string().min(1),
+  // Only needed by a future embedded Checkout; hosted Checkout stays on
+  // Stripe's domain and never receives a server secret.
+  STRIPE_PUBLISHABLE_KEY: z.string().min(1).optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().min(1),
 });
 
 const _env = envSchema.safeParse(process.env as Record<string, string>);

@@ -1,6 +1,7 @@
 import type { Route } from "./+types/home";
 import { SiteHeader } from "@/components/globals/site-header";
 import { Hero } from "@/components/home/hero";
+import { TopCourses } from "@/components/home/top-courses";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -28,6 +29,7 @@ export default function Home() {
       <SiteHeader />
       <main className="relative">
         <Hero />
+        <TopCourses />
       </main>
     </div>
   );

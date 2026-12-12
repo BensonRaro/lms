@@ -1,4 +1,5 @@
 import type { Types } from "mongoose";
+import type { ReviewSummaryDTO } from "./review-dto.js";
 import { cloudinaryThumbnailUrl } from "./cloudinary/index.js";
 
 export type CourseStatus = "draft" | "in_review" | "published" | "rejected";
@@ -94,10 +95,11 @@ export type CourseSummaryDTO = {
   updatedAt: string;
 };
 
-/** Row shape for the admin review queue: what an admin needs to triage. */
+/** Row shape for the admin course lists: enough to triage and browse. */
 export type AdminCourseSummaryDTO = {
   id: string;
   title: string;
+  status: CourseStatus;
   category: string;
   level: CourseLevel;
   thumbnailUrl: string | null;
@@ -105,6 +107,42 @@ export type AdminCourseSummaryDTO = {
   pricing: CoursePricing;
   priceCents: number | null;
   submittedAt: string | null;
+  updatedAt: string;
+};
+
+/** Card shape for the public catalog; nothing private or draft-only. */
+export type CatalogCourseDTO = {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  level: CourseLevel;
+  thumbnailUrl: string | null;
+  lessonCount: number;
+  pricing: CoursePricing;
+  priceCents: number | null;
+  /** Populated only by the top-rated list; null on plain catalog cards. */
+  rating: ReviewSummaryDTO | null;
+  updatedAt: string;
+};
+
+/**
+ * Lean catalog read: only the fields a card needs. Lesson bodies are not
+ * projected, only the section lesson arrays used for the lesson count.
+ */
+export type LeanCatalogCourse = Pick<
+  LeanCourse,
+  | "_id"
+  | "title"
+  | "subtitle"
+  | "category"
+  | "level"
+  | "thumbnail"
+  | "pricing"
+  | "priceCents"
+  | "updatedAt"
+> & {
+  sections: { lessons: unknown[] }[];
 };
 
 export function countLessons(sections: { lessons: unknown[] }[]) {
@@ -170,6 +208,7 @@ export function toAdminCourseSummaryDTO(
   return {
     id: String(doc._id),
     title: doc.title,
+    status: doc.status,
     category: doc.category,
     level: doc.level,
     thumbnailUrl: thumbnailUrl(doc.thumbnail),
@@ -177,5 +216,29 @@ export function toAdminCourseSummaryDTO(
     pricing: doc.pricing ?? "free",
     priceCents: doc.priceCents ?? null,
     submittedAt: doc.submittedAt ? doc.submittedAt.toISOString() : null,
+    updatedAt: doc.updatedAt.toISOString(),
+  };
+}
+
+/**
+ * Public catalog card; the mapper strips every internal field. `rating` stays
+ * null unless the caller already aggregated it (see the top-rated service).
+ */
+export function toCatalogCourseDTO(
+  doc: LeanCatalogCourse,
+  rating: ReviewSummaryDTO | null = null,
+): CatalogCourseDTO {
+  return {
+    id: String(doc._id),
+    title: doc.title,
+    subtitle: doc.subtitle,
+    category: doc.category,
+    level: doc.level,
+    thumbnailUrl: thumbnailUrl(doc.thumbnail),
+    lessonCount: countLessons(doc.sections),
+    pricing: doc.pricing ?? "free",
+    priceCents: doc.priceCents ?? null,
+    rating,
+    updatedAt: doc.updatedAt.toISOString(),
   };
 }

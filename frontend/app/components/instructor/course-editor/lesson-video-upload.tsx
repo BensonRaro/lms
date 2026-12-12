@@ -18,7 +18,7 @@ type LessonVideoUploadProps = {
 /**
  * Per-lesson video picker. Videos upload as Cloudinary `authenticated` assets,
  * so nothing is publicly playable until the server signs a delivery URL for an
- * enrolled learner.
+ * authorized viewer.
  */
 export function LessonVideoUpload({
   videoPublicId,
@@ -127,7 +127,7 @@ export function LessonVideoUpload({
               {fileName ?? "Lesson video attached"}
             </p>
             <p className="mt-0.5 text-[11px] leading-relaxed text-emerald-600/80">
-              Private — learners get a signed link after enrolling.
+              Private — only you and reviewers can preview it.
             </p>
           </div>
           {!disabled && (
@@ -159,7 +159,7 @@ export function LessonVideoUpload({
           <div className="flex min-w-0 items-center gap-2">
             <HiOutlineFilm className="size-4 shrink-0 text-slate-300" />
             <p className="text-xs leading-relaxed text-slate-500">
-              MP4, WebM or MOV · up to 100 MB · private
+              MP4, WebM or MOV · up to 100 MB · required to submit
             </p>
           </div>
           <button

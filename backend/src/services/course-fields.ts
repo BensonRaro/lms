@@ -85,6 +85,9 @@ export function assertReadyForReview(input: CourseDraftInput) {
   if (lessons.some((lesson) => lesson.title.trim().length === 0)) {
     missing.push("a title for every lesson");
   }
+  if (lessons.some((lesson) => !lesson.videoPublicId)) {
+    missing.push("a video for every lesson");
+  }
 
   if (missing.length > 0) {
     throw new AppError(

@@ -9,6 +9,7 @@ import {
 } from "@/lib/learning-utils";
 import { cn } from "@/lib/utils";
 import { CourseProgress } from "./course-progress";
+import { CourseCertificate } from "./course-certificate";
 import { CourseReviews } from "./course-reviews";
 import { CurriculumList } from "./curriculum-list";
 import { LessonContent } from "./lesson-content";
@@ -108,6 +109,8 @@ export function LearnWorkspace({
             canTrack={canTrack}
             onSelectLesson={onSelectLesson}
           />
+
+          <CourseCertificate course={course} />
 
           <div className="mt-6 overflow-hidden rounded-[26px] border border-white bg-white shadow-soft-3d">
             <div

@@ -64,10 +64,30 @@ export function useCompleteLesson(courseId: string, lessonId: string) {
   return useMutation({
     mutationFn: () => markLessonComplete(courseId, lessonId),
     onSuccess: (result) => {
+      const before = queryClient.getQueryData<LearnerCourse>(
+        learningKeys.course(courseId),
+      );
+
       queryClient.setQueryData<LearnerCourse>(
         learningKeys.course(courseId),
         (course) => (course ? applyLessonProgress(course, result) : course),
       );
+
+      const wasComplete =
+        before !== undefined &&
+        before.progress.totalLessons > 0 &&
+        before.progress.completedLessons >= before.progress.totalLessons;
+      const isComplete =
+        result.progress.totalLessons > 0 &&
+        result.progress.completedLessons >= result.progress.totalLessons;
+
+      // The final completion is when the server issues the certificate; refresh
+      // once so the completion card can show it without a manual action.
+      if (!wasComplete && isComplete && !before?.certificate) {
+        void queryClient.invalidateQueries({
+          queryKey: learningKeys.course(courseId),
+        });
+      }
     },
   });
 }

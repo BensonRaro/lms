@@ -1,4 +1,5 @@
 import type { Types } from "mongoose";
+import type { CertificateDTO } from "./certificate-dto.js";
 import type { CourseLevel, CoursePricing } from "./course-dto.js";
 
 /** Plain shapes returned by `.lean()` for the learning collections. */
@@ -77,6 +78,8 @@ export type LearnerCourseDTO = {
   sections: LearnerSectionDTO[];
   enrollment: LearnerEnrollmentDTO | null;
   progress: LearnerProgressDTO;
+  /** Earned certificate for this course, if one exists. */
+  certificate: CertificateDTO | null;
   /** Where the player opens: last lesson, else the first unfinished one. */
   resumeLessonId: string | null;
   access: CourseAccess;

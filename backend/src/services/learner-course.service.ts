@@ -19,6 +19,7 @@ import { AppError } from "../middlewares/error.js";
 import { Course } from "../models/course.model.js";
 import { Enrollment } from "../models/enrollment.model.js";
 import { LessonProgress } from "../models/lesson-progress.model.js";
+import { getCourseCertificate } from "./certificate.service.js";
 import { toCourseObjectId } from "./course-fields.js";
 import { sessionIsStaff } from "./lesson-access.service.js";
 
@@ -114,6 +115,11 @@ export async function getLearnerCourse(
       .map((row) => String(row.lessonId)),
   );
 
+  const certificate =
+    enrollment && userId
+      ? await getCourseCertificate(userId, course._id)
+      : null;
+
   const access = decideCourseAccess({
     enrolled,
     owner,
@@ -185,6 +191,7 @@ export async function getLearnerCourse(
       : null,
     progress: courseProgress(lessons.length, completedLessonIds.size),
     resumeLessonId: resume?.id ?? null,
+    certificate,
     access,
   };
 }

@@ -48,6 +48,19 @@ body {
   line-height: 1.02;
 }
 
+/* The certificate page prints as a clean sheet: no page chrome or tinted
+   background from the app shell. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+}
+
 @media (min-width: 1024px) {
   .hero-title {
     font-size: clamp(2.9rem, 6.2vh, 4.2rem);

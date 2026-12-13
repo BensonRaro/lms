@@ -76,6 +76,15 @@ export const qaPostLimiter = createLimiter({
   limit: 20,
 });
 
+/**
+ * Certificate issuance is idempotent, but each attempt can touch the course,
+ * enrollment, progress and certificate collections; keep retries bounded.
+ */
+export const certificateLimiter = createLimiter({
+  windowMs: 10 * MINUTE_MS,
+  limit: 10,
+});
+
 /** Signed Cloudinary upload parameters; each call grants write access. */
 export const uploadSignLimiter = createLimiter({
   windowMs: HOUR_MS,

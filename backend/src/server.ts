@@ -15,6 +15,7 @@ import { apiLimiter } from "./middlewares/rate-limit.js";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import { auth } from "./lib/auth.js";
 import courseRoutes from "./routes/course.routes.js";
+import certificateRoutes from "./routes/certificate.routes.js";
 import instructorRoutes from "./routes/instructor.routes.js";
 import uploadRoutes from "./routes/upload.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
@@ -73,6 +74,7 @@ app.get("/health", async (req, res) => {
 // 4. API routes
 app.use("/api/instructors", instructorRoutes);
 app.use("/api/courses", courseRoutes);
+app.use("/api/certificates", certificateRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/media", mediaRoutes);
 app.use("/api/admin", adminRoutes);

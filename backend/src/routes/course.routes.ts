@@ -16,6 +16,7 @@ import {
   saveProgress,
   startCheckout,
 } from "../controllers/learning.controller.js";
+import { issueCourseCertificate } from "../controllers/certificate.controller.js";
 import {
   commentOnCourse,
   listReviews,
@@ -24,6 +25,7 @@ import {
 import { requireAuth, requireRole } from "../middlewares/auth.js";
 import {
   checkoutLimiter,
+  certificateLimiter,
   progressLimiter,
   qaPostLimiter,
   uploadSignLimiter,
@@ -51,6 +53,11 @@ router.post(
   "/:courseId/lessons/:lessonId/complete",
   progressLimiter,
   completeLesson,
+);
+router.post(
+  "/:courseId/certificate",
+  certificateLimiter,
+  issueCourseCertificate,
 );
 router.put("/:courseId/reviews/rating", qaPostLimiter, rateCourse);
 router.post("/:courseId/reviews/comments", qaPostLimiter, commentOnCourse);

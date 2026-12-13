@@ -1,7 +1,9 @@
+import type { LeanCourse } from "../lib/course-dto.js";
 import {
   clampPosition,
   courseProgress,
   isCompleteAt,
+  isCourseComplete,
 } from "../lib/learning-progress.js";
 import type {
   LearnerProgressDTO,
@@ -13,6 +15,7 @@ import { AppError } from "../middlewares/error.js";
 import { Enrollment } from "../models/enrollment.model.js";
 import { LessonProgress } from "../models/lesson-progress.model.js";
 import type { LessonProgressInput } from "../validators/learning.validator.js";
+import { ensureCertificateAfterCompletion } from "./certificate.service.js";
 import { loadLessonContext, assertProgressTracked } from "./lesson-access.service.js";
 
 function isDuplicateKey(error: unknown) {
@@ -46,6 +49,34 @@ async function touchEnrollment(
     { userId, courseId },
     { $set: { lastLessonId: lessonId, lastAccessedAt: new Date() } },
   );
+}
+
+/**
+ * Generates the certificate the moment the final lesson is completed. It is a
+ * best effort: the course page can always issue it on demand, so a failure
+ * here must never fail the learner's progress save.
+ */
+async function tryIssueCertificate(
+  session: AppSession,
+  course: LeanCourse,
+  progress: LearnerProgressDTO,
+) {
+  if (!isCourseComplete(progress.totalLessons, progress.completedLessons)) {
+    return;
+  }
+
+  try {
+    await ensureCertificateAfterCompletion({
+      session,
+      course,
+      completedLessons: progress.completedLessons,
+    });
+  } catch (error) {
+    console.error(
+      "Automatic certificate issuance failed:",
+      error instanceof Error ? error.message : "unknown error",
+    );
+  }
 }
 
 function toProgressDTO(
@@ -140,6 +171,11 @@ export async function saveLessonProgress(
   );
   const progress = await courseProgressFor(userId, context.course._id, totalLessons);
 
+  // Only the request that completes the final lesson needs to try issuing.
+  if (completedNow) {
+    await tryIssueCertificate(session, context.course, progress);
+  }
+
   return toProgressDTO(row, progress);
 }
 
@@ -199,6 +235,8 @@ export async function markLessonComplete(
     0,
   );
   const progress = await courseProgressFor(userId, context.course._id, totalLessons);
+
+  await tryIssueCertificate(session, context.course, progress);
 
   return toProgressDTO(row, progress);
 }

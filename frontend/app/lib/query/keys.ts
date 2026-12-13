@@ -67,3 +67,10 @@ export const reviewKeys = {
   course: (courseId: string) =>
     [...reviewKeys.all, "course", courseId] as const,
 };
+
+/** A certificate is keyed by its printed number, which is globally unique. */
+export const certificateKeys = {
+  all: ["certificates"] as const,
+  detail: (certificateNumber: string) =>
+    [...certificateKeys.all, "detail", certificateNumber] as const,
+};

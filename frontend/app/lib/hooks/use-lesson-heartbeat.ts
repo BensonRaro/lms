@@ -68,10 +68,31 @@ export function useLessonHeartbeat({
     })
       .then((result) => {
         beatRef.current = Math.max(beatRef.current, result.beat);
+
+        const before = queryClient.getQueryData<LearnerCourse>(
+          learningKeys.course(courseId),
+        );
+
         queryClient.setQueryData<LearnerCourse>(
           learningKeys.course(courseId),
           (course) => (course ? applyLessonProgress(course, result) : course),
         );
+
+        const wasComplete =
+          before !== undefined &&
+          before.progress.totalLessons > 0 &&
+          before.progress.completedLessons >= before.progress.totalLessons;
+        const isComplete =
+          result.progress.totalLessons > 0 &&
+          result.progress.completedLessons >= result.progress.totalLessons;
+
+        // Refresh once when progress first reaches 100% so the course receives
+        // the certificate the server just issued.
+        if (!wasComplete && isComplete && !before?.certificate) {
+          void queryClient.invalidateQueries({
+            queryKey: learningKeys.course(courseId),
+          });
+        }
       })
       .catch((error: unknown) => {
         // A revoked session or enrollment should stop the loop entirely.

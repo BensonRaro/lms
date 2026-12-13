@@ -1,4 +1,5 @@
 import { api } from "./client";
+import type { Certificate } from "./certificates";
 import type { CourseLevel, CoursePricing } from "./courses";
 import type { ExpertiseTopic } from "./instructors";
 
@@ -54,6 +55,8 @@ export type LearnerCourse = {
   sections: LearnerSection[];
   enrollment: LearnerEnrollment | null;
   progress: LearnerProgress;
+  /** Earned certificate for this course, if one exists. */
+  certificate: Certificate | null;
   resumeLessonId: string | null;
   access: CourseAccess;
 };

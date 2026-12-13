@@ -9,6 +9,10 @@ export default [
   index("routes/home.tsx"),
   route("courses", "routes/courses/catalog.tsx"),
   route("courses/:courseId", "routes/courses/detail.tsx"),
+  route(
+    "certificates/:certificateNumber",
+    "routes/certificates/detail.tsx",
+  ),
   // Nav destinations that are still being built; swap for real pages as they land.
   route("instructors", "routes/soon.tsx", { id: "routes/instructors" }),
   route("pricing", "routes/soon.tsx", { id: "routes/pricing" }),

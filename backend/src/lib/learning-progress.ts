@@ -28,6 +28,14 @@ export function courseProgress(totalLessons: number, completedLessons: number) {
   };
 }
 
+/** A course is complete only when it has lessons and all of them are done. */
+export function isCourseComplete(
+  totalLessons: number,
+  completedLessons: number,
+) {
+  return totalLessons > 0 && completedLessons >= totalLessons;
+}
+
 /**
  * True when an incoming heartbeat is older than what the server already
  * accepted. A missing stored beat (new row) is never stale.

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import type { Route } from "./+types/login";
 import { authClient } from "@/lib/auth-client";
+import { BANNED_USER_CODE, bannedDashboardPath } from "@/lib/ban-notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { safeNext } from "@/lib/redirect";
@@ -40,6 +41,10 @@ export default function LoginPage() {
       });
 
       if (authError) {
+        if (authError.code === BANNED_USER_CODE) {
+          navigate(bannedDashboardPath(authError.message), { replace: true });
+          return;
+        }
         setError(authError.message || "Invalid email or password");
         toast.error(authError.message || "Invalid email or password");
       } else {
@@ -59,6 +64,7 @@ export default function LoginPage() {
       await authClient.signIn.social({
         provider: "google",
         callbackURL: `${window.location.origin}${next}`,
+        errorCallbackURL: `${window.location.origin}/dashboard`,
       });
     } catch (err) {
       toast.error("Google sign-in failed. Please try again.");

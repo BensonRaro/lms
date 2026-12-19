@@ -10,7 +10,12 @@ import {
   listReviewQueue,
   rejectCourse,
 } from "../services/admin.service.js";
-import { rejectCourseSchema } from "../validators/admin.validator.js";
+import { listAdminAuditLogs } from "../services/admin-audit-log.service.js";
+import {
+  adminAuditLogQuerySchema,
+  rejectCourseSchema,
+  type AdminAuditLogQuery,
+} from "../validators/admin.validator.js";
 
 /** Express 5 types params loosely; a malformed id is simply not found. */
 function courseIdFrom(req: Request) {
@@ -37,6 +42,20 @@ function rejectionReasonFrom(body: unknown) {
   return parsed.data.reason;
 }
 
+function auditLogQueryFrom(req: Request): AdminAuditLogQuery {
+  const parsed = adminAuditLogQuerySchema.safeParse(req.query);
+
+  if (!parsed.success) {
+    throw new AppError(
+      400,
+      "VALIDATION_ERROR",
+      parsed.error.issues[0]?.message ?? "Invalid audit log filters.",
+    );
+  }
+
+  return parsed.data;
+}
+
 /** GET /api/admin/overview — course status counts and instructor totals. */
 export async function getOverview(
   _req: Request,
@@ -46,6 +65,20 @@ export async function getOverview(
   try {
     const overview = await getAdminOverview();
     res.json({ data: overview });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** GET /api/admin/audit-logs — append-only trail of sensitive changes. */
+export async function listAuditLogs(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const page = await listAdminAuditLogs(auditLogQueryFrom(req));
+    res.json({ data: page });
   } catch (error) {
     next(error);
   }

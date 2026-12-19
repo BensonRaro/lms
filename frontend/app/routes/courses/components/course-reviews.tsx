@@ -1,9 +1,9 @@
 import { HiOutlineChatAlt2, HiOutlineRefresh } from "react-icons/hi";
 import { apiErrorMessage } from "@/lib/api/client";
 import { useCourseReviews } from "@/lib/hooks/use-reviews";
+import { ReviewStars } from "@/components/globals/review-stars";
 import { ReviewCommentItem } from "./review-comment-item";
 import { ReviewComposer } from "./review-composer";
-import { ReviewStars } from "./review-stars";
 
 type CourseReviewsProps = {
   courseId: string;

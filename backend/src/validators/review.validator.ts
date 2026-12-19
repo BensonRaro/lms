@@ -39,3 +39,22 @@ export const reviewListQuerySchema = z
   .strict();
 
 export type ReviewListQuery = z.infer<typeof reviewListQuerySchema>;
+
+/** Feedback types an instructor can filter their own course reviews by. */
+export const INSTRUCTOR_REVIEW_KINDS = ["all", "rating", "comment"] as const;
+
+export type InstructorReviewKind = (typeof INSTRUCTOR_REVIEW_KINDS)[number];
+
+/**
+ * Instructor feedback feed query: a page of ratings and comments across the
+ * caller's own courses. Capped like every other list endpoint.
+ */
+export const instructorReviewsQuerySchema = z
+  .object({
+    kind: z.enum(INSTRUCTOR_REVIEW_KINDS).default("all"),
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(50).default(10),
+  })
+  .strict();
+
+export type InstructorReviewsQuery = z.infer<typeof instructorReviewsQuerySchema>;

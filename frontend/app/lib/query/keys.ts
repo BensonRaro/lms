@@ -1,7 +1,12 @@
 import type {
+  AdminAuditLogQuery,
+  AdminPeopleQuery,
+} from "@/lib/api/admin";
+import type {
   CourseCatalogQuery,
   CourseListQuery,
 } from "@/lib/api/courses";
+import type { InstructorReviewsQuery } from "@/lib/api/instructor-reviews";
 
 /**
  * Query key factory for the instructor resource. Keys are hierarchical so
@@ -36,6 +41,10 @@ export const adminKeys = {
   all: ["admin"] as const,
   overview: () => [...adminKeys.all, "overview"] as const,
   reviewQueue: () => [...adminKeys.all, "review-queue"] as const,
+  people: (query: AdminPeopleQuery) =>
+    [...adminKeys.all, "people", query] as const,
+  auditLogs: (query: AdminAuditLogQuery) =>
+    [...adminKeys.all, "audit-logs", query] as const,
   courses: (query: CourseListQuery) =>
     [...adminKeys.all, "courses", query] as const,
   course: (courseId: string) =>
@@ -66,6 +75,16 @@ export const reviewKeys = {
   all: ["reviews"] as const,
   course: (courseId: string) =>
     [...reviewKeys.all, "course", courseId] as const,
+  /** Instructor feedback feed, scoped to the owner and the active filters. */
+  instructor: (userId: string, query: InstructorReviewsQuery) =>
+    [...reviewKeys.all, "instructor", userId, query] as const,
+};
+
+/** Instructor analytics; user-scoped so accounts never share metrics. */
+export const analyticsKeys = {
+  all: ["analytics"] as const,
+  instructor: (userId: string) =>
+    [...analyticsKeys.all, "instructor", userId] as const,
 };
 
 /** A certificate is keyed by its printed number, which is globally unique. */

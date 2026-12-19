@@ -19,6 +19,8 @@ const courseRatingSchema = new Schema(
 courseRatingSchema.index({ userId: 1, courseId: 1 }, { unique: true });
 // The course summary aggregates buckets of stars.
 courseRatingSchema.index({ courseId: 1, value: 1 });
+// Instructor feedback feed merges ratings newest-first per course.
+courseRatingSchema.index({ courseId: 1, createdAt: -1 });
 
 export type CourseRatingDoc = InferSchemaType<typeof courseRatingSchema>;
 export const CourseRating = model("CourseRating", courseRatingSchema);

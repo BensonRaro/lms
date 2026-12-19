@@ -10,3 +10,6 @@ export type OnboardingDraft = {
   expertise: ExpertiseTopic[];
   experienceYears: number;
 };
+
+/** Editable state of the instructor profile page; same shape as onboarding. */
+export type InstructorProfileDraft = OnboardingDraft;

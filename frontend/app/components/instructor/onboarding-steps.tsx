@@ -1,13 +1,8 @@
 import type { ReactNode } from "react";
-import { HiOutlineCheck } from "react-icons/hi";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  EXPERTISE_TOPICS,
-  type ExpertiseTopic,
-} from "@/lib/api/instructors";
-import { cn } from "@/lib/utils";
 import type { OnboardingDraft } from "./types";
+import { ExpertisePicker } from "./expertise-picker";
 
 type StepProps = {
   draft: OnboardingDraft;
@@ -16,15 +11,6 @@ type StepProps = {
 };
 
 export function TopicsStep({ draft, update, errors }: StepProps) {
-  const toggleTopic = (topic: ExpertiseTopic) => {
-    const selected = draft.expertise.includes(topic);
-    update({
-      expertise: selected
-        ? draft.expertise.filter((item) => item !== topic)
-        : [...draft.expertise, topic],
-    });
-  };
-
   return (
     <div className="space-y-6">
       <div>
@@ -34,27 +20,11 @@ export function TopicsStep({ draft, update, errors }: StepProps) {
         <p className="mt-1 text-sm text-slate-500">
           Pick up to five topics. This is how learners find you.
         </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {EXPERTISE_TOPICS.map((topic) => {
-            const selected = draft.expertise.includes(topic);
-            return (
-              <button
-                key={topic}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => toggleTopic(topic)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors",
-                  selected
-                    ? "border-primary/30 bg-primary-soft text-primary"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50",
-                )}
-              >
-                {selected && <HiOutlineCheck className="size-3.5" />}
-                {topic}
-              </button>
-            );
-          })}
+        <div className="mt-4">
+          <ExpertisePicker
+            selected={draft.expertise}
+            onChange={(expertise) => update({ expertise })}
+          />
         </div>
         {errors.expertise && <FieldError>{errors.expertise}</FieldError>}
       </div>

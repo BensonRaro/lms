@@ -6,11 +6,19 @@ import {
 } from "@tanstack/react-query";
 import {
   approveReviewCourse,
+  banAdminUser,
+  fetchAdminAuditLogs,
   fetchAdminCourses,
   fetchAdminOverview,
+  fetchAdminPeople,
   fetchReviewCourse,
   fetchReviewQueue,
   rejectReviewCourse,
+  unbanAdminUser,
+} from "@/lib/api/admin";
+import type {
+  AdminAuditLogQuery,
+  AdminPeopleQuery,
 } from "@/lib/api/admin";
 import type { CourseListQuery } from "@/lib/api/courses";
 import { adminKeys } from "@/lib/query/keys";
@@ -30,6 +38,69 @@ export function useReviewQueue({ enabled }: { enabled: boolean }) {
     queryKey: adminKeys.reviewQueue(),
     queryFn: fetchReviewQueue,
     enabled,
+  });
+}
+
+/** A filtered page of accounts in the staff people directory. */
+export function useAdminPeople({
+  query,
+  enabled,
+}: {
+  query: AdminPeopleQuery;
+  enabled: boolean;
+}) {
+  return useQuery({
+    queryKey: adminKeys.people(query),
+    queryFn: () => fetchAdminPeople(query),
+    enabled,
+    // Keep the current rows visible while the next page or filter loads.
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Suspends an account and refreshes the directory and audit trail. */
+export function useBanAdminUser() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      userId,
+      reason,
+    }: {
+      userId: string;
+      reason: string;
+    }) => banAdminUser(userId, reason),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: adminKeys.all });
+    },
+  });
+}
+
+/** Restores a suspended account and refreshes the directory and audit trail. */
+export function useUnbanAdminUser() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (userId: string) => unbanAdminUser(userId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: adminKeys.all });
+    },
+  });
+}
+
+/** A filtered page of the append-only audit trail, newest first. */
+export function useAdminAuditLogs({
+  query,
+  enabled,
+}: {
+  query: AdminAuditLogQuery;
+  enabled: boolean;
+}) {
+  return useQuery({
+    queryKey: adminKeys.auditLogs(query),
+    queryFn: () => fetchAdminAuditLogs(query),
+    enabled,
+    placeholderData: keepPreviousData,
   });
 }
 

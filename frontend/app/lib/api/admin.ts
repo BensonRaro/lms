@@ -1,5 +1,9 @@
 import { api } from "./client";
 import type { ExpertiseTopic } from "./instructors";
+
+// Audit log types and fetcher live in their own module; re-exported here so
+// existing admin imports keep one entry point.
+export * from "./admin-audit-log";
 import type {
   Course,
   CourseLevel,
@@ -47,6 +51,60 @@ export type AdminCoursePage = {
   pageSize: number;
 };
 
+/** Role facets for the people directory; matches the backend validator. */
+export const ADMIN_USER_ROLES = [
+  "all",
+  "student",
+  "instructor",
+  "admin",
+  "superadmin",
+] as const;
+
+export type AdminUserRoleFilter = (typeof ADMIN_USER_ROLES)[number];
+export type AdminUserRole = Exclude<AdminUserRoleFilter, "all">;
+
+/** Mirrors the backend ban-reason bounds. */
+export const BAN_REASON_MIN = 10;
+export const BAN_REASON_MAX = 500;
+
+/** Mirrors `AdminUserDTO`: one account row in the people directory. */
+export type AdminUser = {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+  role: AdminUserRole;
+  banned: boolean;
+  banReason: string | null;
+  bannedAt: string | null;
+  createdAt: string | null;
+};
+
+/** Mirrors `AdminPeopleSummaryDTO`: unfiltered role totals for the cards. */
+export type AdminPeopleSummary = {
+  total: number;
+  students: number;
+  instructors: number;
+  admins: number;
+  superadmins: number;
+};
+
+/** One page of the staff account directory. */
+export type AdminPeoplePage = {
+  items: AdminUser[];
+  total: number;
+  page: number;
+  pageSize: number;
+  summary: AdminPeopleSummary;
+};
+
+export type AdminPeopleQuery = {
+  q?: string;
+  role: AdminUserRoleFilter;
+  page: number;
+  pageSize: number;
+};
+
 /** GET /api/admin/overview */
 export async function fetchAdminOverview() {
   const response = await api.get<{ data: AdminOverview }>("/api/admin/overview");
@@ -57,6 +115,39 @@ export async function fetchAdminOverview() {
 export async function fetchReviewQueue() {
   const response = await api.get<{ data: AdminCourseSummary[] }>(
     "/api/admin/review-queue",
+  );
+  return response.data.data;
+}
+
+/** GET /api/admin/users — every account, searchable, role-filtered and paged. */
+export async function fetchAdminPeople(query: AdminPeopleQuery) {
+  const response = await api.get<{ data: AdminPeoplePage }>(
+    "/api/admin/users",
+    {
+      params: {
+        role: query.role,
+        page: query.page,
+        pageSize: query.pageSize,
+        ...(query.q ? { q: query.q } : {}),
+      },
+    },
+  );
+  return response.data.data;
+}
+
+/** POST /api/admin/users/:userId/ban — suspends an account for a reason. */
+export async function banAdminUser(userId: string, reason: string) {
+  const response = await api.post<{ data: AdminUser }>(
+    `/api/admin/users/${encodeURIComponent(userId)}/ban`,
+    { reason },
+  );
+  return response.data.data;
+}
+
+/** POST /api/admin/users/:userId/unban — restores a suspended account. */
+export async function unbanAdminUser(userId: string) {
+  const response = await api.post<{ data: AdminUser }>(
+    `/api/admin/users/${encodeURIComponent(userId)}/unban`,
   );
   return response.data.data;
 }

@@ -2,8 +2,9 @@ import { HiOutlineStar, HiStar } from "react-icons/hi";
 import { cn } from "@/lib/utils";
 
 /**
- * Read-only star row. The numeric average is always shown next to it, so color
- * and shape are never the only signal.
+ * Read-only star row shared by public course reviews and the instructor
+ * feedback feed. Callers always show the numeric value too, so shape and color
+ * are never the only signal.
  */
 export function ReviewStars({
   value,

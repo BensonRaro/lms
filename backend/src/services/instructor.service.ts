@@ -7,33 +7,17 @@ import {
   type InstructorProfileDoc,
 } from "../models/instructor-profile.model.js";
 import type { InstructorOnboardingInput } from "../validators/instructor.validator.js";
+import {
+  toInstructorProfileDTO,
+  type InstructorProfileDTO,
+} from "./instructor-profile.service.js";
 
-export type InstructorProfileDTO = {
-  headline: string;
-  bio: string;
-  expertise: string[];
-  experienceYears: number;
-  status: "active";
-  createdAt: string;
-  updatedAt: string;
-};
+export type { InstructorProfileDTO };
 
 type ProfileDocument = InstructorProfileDoc & {
   createdAt?: Date;
   updatedAt?: Date;
 };
-
-function toDTO(doc: ProfileDocument): InstructorProfileDTO {
-  return {
-    headline: doc.headline,
-    bio: doc.bio,
-    expertise: doc.expertise,
-    experienceYears: doc.experienceYears,
-    status: "active",
-    createdAt: (doc.createdAt ?? new Date()).toISOString(),
-    updatedAt: (doc.updatedAt ?? new Date()).toISOString(),
-  };
-}
 
 /**
  * better-auth owns the `user` collection, so the role is written through the
@@ -132,16 +116,8 @@ export async function onboardInstructor(params: {
       throw new AppError(500, "PROFILE_WRITE_FAILED", "Could not save your profile.");
     }
 
-    return toDTO(profile);
+    return toInstructorProfileDTO(profile);
   } finally {
     await session.endSession();
   }
-}
-
-/** Returns the signed-in user's instructor profile, or null before onboarding. */
-export async function getInstructorProfile(
-  userId: string,
-): Promise<InstructorProfileDTO | null> {
-  const doc = await InstructorProfile.findOne({ userId }).lean();
-  return doc ? toDTO(doc as ProfileDocument) : null;
 }

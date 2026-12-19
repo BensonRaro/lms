@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   fetchInstructorProfile,
   submitInstructorOnboarding,
+  updateInstructorProfile,
   type InstructorOnboardingPayload,
 } from "@/lib/api/instructors";
 import { instructorKeys } from "@/lib/query/keys";
@@ -36,6 +37,22 @@ export function useCompleteOnboarding() {
   return useMutation({
     mutationFn: (payload: InstructorOnboardingPayload) =>
       submitInstructorOnboarding(payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: instructorKeys.all });
+    },
+  });
+}
+
+/**
+ * Saves profile edits from the instructor profile page. Invalidating the
+ * instructor cache refreshes the dashboard preview card as well as the form.
+ */
+export function useUpdateInstructorProfile() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: InstructorOnboardingPayload) =>
+      updateInstructorProfile(payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: instructorKeys.all });
     },

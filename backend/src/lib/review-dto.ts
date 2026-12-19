@@ -55,3 +55,44 @@ export type RatingResultDTO = {
   myRating: number;
   summary: ReviewSummaryDTO;
 };
+
+/** A star rating left on one of the instructor's courses. Ratings stay anonymous. */
+export type InstructorRatingItemDTO = {
+  id: string;
+  kind: "rating";
+  courseId: string;
+  courseTitle: string;
+  createdAt: string;
+  value: number;
+};
+
+/** A written comment left on one of the instructor's courses. */
+export type InstructorCommentItemDTO = {
+  id: string;
+  kind: "comment";
+  courseId: string;
+  courseTitle: string;
+  createdAt: string;
+  authorName: string;
+  body: string;
+};
+
+export type InstructorReviewItemDTO =
+  | InstructorRatingItemDTO
+  | InstructorCommentItemDTO;
+
+/** Totals across all of the instructor's courses, independent of filters. */
+export type InstructorReviewSummaryDTO = {
+  average: number;
+  ratingCount: number;
+  commentCount: number;
+};
+
+/** One page of the instructor's feedback feed plus its aggregate totals. */
+export type InstructorReviewsDTO = {
+  summary: InstructorReviewSummaryDTO;
+  items: InstructorReviewItemDTO[];
+  total: number;
+  page: number;
+  pageSize: number;
+};

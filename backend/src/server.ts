@@ -13,6 +13,12 @@ import { checkCloudinaryConnection } from "./lib/cloudinary/index.js";
 import { errorHandler } from "./middlewares/error.js";
 import { apiLimiter } from "./middlewares/rate-limit.js";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
+import {
+  ACCOUNT_BANNED_CODE,
+  banReasonOf,
+  bannedAccountMessage,
+  isAccountBanned,
+} from "./lib/account-ban.js";
 import { auth } from "./lib/auth.js";
 import courseRoutes from "./routes/course.routes.js";
 import certificateRoutes from "./routes/certificate.routes.js";
@@ -88,6 +94,16 @@ app.get("/api/me", async (req, res) => {
   const session = await auth.api.getSession({
     headers: fromNodeHeaders(req.headers),
   });
+
+  if (session && isAccountBanned(session.user)) {
+    return res.status(403).json({
+      error: {
+        code: ACCOUNT_BANNED_CODE,
+        message: bannedAccountMessage(banReasonOf(session.user)),
+      },
+    });
+  }
+
   return res.json(session);
 });
 

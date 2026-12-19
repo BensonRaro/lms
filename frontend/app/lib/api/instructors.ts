@@ -56,3 +56,14 @@ export async function submitInstructorOnboarding(
   );
   return response.data.data;
 }
+
+/** PUT /api/instructors/me — updates the signed-in instructor's profile. */
+export async function updateInstructorProfile(
+  payload: InstructorOnboardingPayload,
+) {
+  const response = await api.put<{ data: InstructorProfile }>(
+    "/api/instructors/me",
+    payload,
+  );
+  return response.data.data;
+}

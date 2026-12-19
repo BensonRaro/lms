@@ -26,6 +26,8 @@ const lessonProgressSchema = new Schema(
 lessonProgressSchema.index({ userId: 1, lessonId: 1 }, { unique: true });
 // Course progress is counted per learner and course.
 lessonProgressSchema.index({ userId: 1, courseId: 1 });
+// Instructor analytics counts completions per course.
+lessonProgressSchema.index({ courseId: 1, completedAt: 1 });
 
 export type LessonProgressDoc = InferSchemaType<typeof lessonProgressSchema>;
 

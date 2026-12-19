@@ -101,6 +101,12 @@ export const checkoutLimiter = createLimiter({
   limit: 15,
 });
 
+/** Sensitive staff actions such as banning accounts stay rare and auditable. */
+export const adminActionLimiter = createLimiter({
+  windowMs: 15 * MINUTE_MS,
+  limit: 30,
+});
+
 // `/api/auth/*` is not wrapped here: better-auth owns its own limits for
 // sign-in, sign-up and password reset, and double-wrapping would count each
 // auth request twice.

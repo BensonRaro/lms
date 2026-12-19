@@ -22,10 +22,23 @@ export default [
     route("signup", "routes/auth/signup.tsx"),
   ]),
   route("become-instructor", "routes/become-instructor.tsx"),
+  route("dashboard", "routes/dashboard/index.tsx"),
   layout("routes/dashboard/layout.tsx", [
     layout("routes/dashboard/instructor-layout.tsx", [
       route("dashboard/instructor", "routes/dashboard/instructor.tsx"),
       route("dashboard/instructor/courses", "routes/dashboard/courses.tsx"),
+      route(
+        "dashboard/instructor/reviews",
+        "routes/dashboard/instructor-reviews.tsx",
+      ),
+      route(
+        "dashboard/instructor/profile",
+        "routes/dashboard/instructor-profile.tsx",
+      ),
+      route(
+        "dashboard/instructor/analytics",
+        "routes/dashboard/instructor-analytics.tsx",
+      ),
       route(
         "dashboard/instructor/courses/:courseId",
         "routes/dashboard/course-editor.tsx",
@@ -33,6 +46,11 @@ export default [
     ]),
     layout("routes/dashboard/admin-layout.tsx", [
       route("dashboard/admin", "routes/dashboard/admin.tsx"),
+      route("dashboard/admin/people", "routes/dashboard/admin-people.tsx"),
+      route(
+        "dashboard/admin/audit-log",
+        "routes/dashboard/admin-audit-log.tsx",
+      ),
       route("dashboard/admin/courses", "routes/dashboard/admin-courses.tsx"),
       route(
         "dashboard/admin/courses/:courseId",

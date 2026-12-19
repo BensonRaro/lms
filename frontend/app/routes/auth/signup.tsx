@@ -163,6 +163,7 @@ export default function SignupPage() {
             authClient.signIn.social({
               provider: "google",
               callbackURL: `${window.location.origin}${next}`,
+              errorCallbackURL: `${window.location.origin}/dashboard`,
             });
           }}
         >

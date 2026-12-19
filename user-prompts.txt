@@ -65,4 +65,18 @@ Handle checkout using Better-auth + stripe: https://better-auth.com/docs/plugins
 
 After a student is done taking the course, a certificate should automatically be generated. But for any case, the certificate was not generated, the learner can generate using a button - IMPORTANT: There should not be multiple certificates therefore add a certificate unique number.
 
-Build Instructors ratings/reviews page - coming soon section on the instructor's dashboard.
+Build Instructor's ratings/reviews page - coming soon section on the instructor's dashboard.
+
+Build Instructor's profile page.
+
+Build Instructor's analystics page.
+
+Build Admin's People page - coming soon section
+
+Build Admin's People page - coming soon section
+
+Now Audit log logs
+
+Admin can ban any user, revoking all privileges. - Admin can give a reason why.
+
+I want to introduce a simple learner's notes section on each course page

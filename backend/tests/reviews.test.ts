@@ -3,6 +3,7 @@ import { roundRating, summarizeRatings } from "../src/lib/review-summary.js";
 import {
   COMMENT_MAX_LENGTH,
   commentSchema,
+  instructorReviewsQuerySchema,
   ratingSchema,
   reviewListQuerySchema,
 } from "../src/validators/review.validator.js";
@@ -120,5 +121,43 @@ describe("reviewListQuerySchema", () => {
       false,
     );
     expect(reviewListQuerySchema.safeParse({ sort: "top" }).success).toBe(false);
+  });
+});
+
+describe("instructorReviewsQuerySchema", () => {
+  test("defaults to every feedback type on the first page", () => {
+    expect(instructorReviewsQuerySchema.parse({})).toEqual({
+      kind: "all",
+      page: 1,
+      pageSize: 10,
+    });
+  });
+
+  test("accepts every feedback kind and coerces paging", () => {
+    for (const kind of ["all", "rating", "comment"] as const) {
+      expect(
+        instructorReviewsQuerySchema.parse({
+          kind,
+          page: "3",
+          pageSize: "25",
+        }),
+      ).toEqual({ kind, page: 3, pageSize: 25 });
+    }
+  });
+
+  test("rejects unknown kinds, extra params and invalid paging", () => {
+    expect(
+      instructorReviewsQuerySchema.safeParse({ kind: "star" }).success,
+    ).toBe(false);
+    expect(
+      instructorReviewsQuerySchema.safeParse({ instructorId: "someone-else" })
+        .success,
+    ).toBe(false);
+    expect(
+      instructorReviewsQuerySchema.safeParse({ page: "0" }).success,
+    ).toBe(false);
+    expect(
+      instructorReviewsQuerySchema.safeParse({ pageSize: "51" }).success,
+    ).toBe(false);
   });
 });

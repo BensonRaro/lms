@@ -40,14 +40,26 @@ const SECTIONS: Record<DashboardVariant, { label: string; items: NavItem[] }[]> 
             to: "/dashboard/instructor/courses",
             icon: HiOutlineBookOpen,
           },
-          { label: "Reviews", icon: HiOutlineStar, soon: true },
-          { label: "Analytics", icon: HiOutlineChartBar, soon: true },
+          {
+            label: "Reviews",
+            to: "/dashboard/instructor/reviews",
+            icon: HiOutlineStar,
+          },
+          {
+            label: "Analytics",
+            to: "/dashboard/instructor/analytics",
+            icon: HiOutlineChartBar,
+          },
         ],
       },
       {
         label: "Account",
         items: [
-          { label: "Profile", icon: HiOutlineUserCircle, soon: true },
+          {
+            label: "Profile",
+            to: "/dashboard/instructor/profile",
+            icon: HiOutlineUserCircle,
+          },
           {
             label: "Browse courses",
             to: "/",
@@ -72,13 +84,21 @@ const SECTIONS: Record<DashboardVariant, { label: string; items: NavItem[] }[]> 
             to: "/dashboard/admin/courses",
             icon: HiOutlineBookOpen,
           },
-          { label: "People", icon: HiOutlineUsers, soon: true },
+          {
+            label: "People",
+            to: "/dashboard/admin/people",
+            icon: HiOutlineUsers,
+          },
         ],
       },
       {
         label: "Account",
         items: [
-          { label: "Audit log", icon: HiOutlineDocumentText, soon: true },
+          {
+            label: "Audit log",
+            to: "/dashboard/admin/audit-log",
+            icon: HiOutlineDocumentText,
+          },
           {
             label: "Browse courses",
             to: "/",

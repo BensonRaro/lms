@@ -6,8 +6,10 @@ import {
   getCourseReviews,
   saveCourseRating,
 } from "../services/review.service.js";
+import { listReviewsForInstructor } from "../services/instructor-review.service.js";
 import {
   commentSchema,
+  instructorReviewsQuerySchema,
   ratingSchema,
   reviewListQuerySchema,
 } from "../validators/review.validator.js";
@@ -106,6 +108,37 @@ export async function commentOnCourse(
       parsed.data,
     );
     res.status(201).json({ data });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * GET /api/instructors/reviews — ratings and comments across the caller's own
+ * courses, newest first, with aggregate totals.
+ */
+export async function listInstructorReviews(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsed = instructorReviewsQuerySchema.safeParse(req.query);
+
+    if (!parsed.success) {
+      throw new AppError(
+        400,
+        "VALIDATION_ERROR",
+        validationMessage(parsed.error, "Invalid feedback filters."),
+      );
+    }
+
+    const session = getSession(res);
+    const data = await listReviewsForInstructor(
+      session.user.id,
+      parsed.data,
+    );
+    res.json({ data });
   } catch (error) {
     next(error);
   }

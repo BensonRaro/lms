@@ -20,6 +20,8 @@ const enrollmentSchema = new Schema(
 enrollmentSchema.index({ userId: 1, courseId: 1 }, { unique: true });
 // "My learning" style lists page newest activity first per learner.
 enrollmentSchema.index({ userId: 1, updatedAt: -1 });
+// Instructor analytics counts enrollments and latest activity per course.
+enrollmentSchema.index({ courseId: 1, createdAt: -1 });
 
 export type EnrollmentDoc = InferSchemaType<typeof enrollmentSchema>;
 

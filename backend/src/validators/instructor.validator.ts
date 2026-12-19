@@ -46,3 +46,8 @@ export const instructorOnboardingSchema = z
 export type InstructorOnboardingInput = z.infer<
   typeof instructorOnboardingSchema
 >;
+
+/** Editing an existing profile uses the same strict shape as onboarding. */
+export const instructorProfileUpdateSchema = instructorOnboardingSchema;
+
+export type InstructorProfileUpdateInput = InstructorOnboardingInput;
